@@ -10,40 +10,42 @@ class TankGameMenu:
         self.root = root
         self.root.title("Tank Game Interface")
 
-        # Устанавливаем размер окна (примерно под пропорции вашей картинки)
+        # Устанавливаем размер окна
         self.window_width = 1024
         self.window_height = 576
         self.root.geometry(f"{self.window_width}x{self.window_height}")
         self.root.resizable(False, False)
 
+        # Список для хранения кнопок главного меню (чтобы их можно было скрывать)
+        self.menu_buttons = []
+
         # 1. Создаем фон
         self.setup_background()
 
-        # 2. Создаем кнопки
+        # 2. Создаем кнопки главного меню
         self.setup_menu_buttons()
+
+        # 3. Создаем панель настроек (пока держим её скрытой)
+        self.setup_settings_panel()
 
     def setup_background(self):
         """Загружает фоновое изображение или ставит заглушку, если файла нет."""
         bg_filename = "background.webp"
 
         if os.path.exists(bg_filename):
-            # Открываем и подгоняем картинку под размер окна
             img = Image.open(bg_filename)
             img = img.resize(
                 (self.window_width, self.window_height), Image.Resampling.LANCZOS
             )
             self.bg_image = ImageTk.PhotoImage(img)
 
-            # Размещаем картинку как подложку
             self.bg_label = tk.Label(self.root, image=self.bg_image)
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
         else:
-            # Если картинки нет рядом с файлом скрипта
             print(f"Предупреждение: Файл '{bg_filename}' не найден.")
             self.bg_label = tk.Label(self.root, bg="#2c3e50")
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
 
-            # Текст-подсказка по центру
             hint = tk.Label(
                 self.root,
                 text=f"Положите фото '{bg_filename}' в папку со скриптом",
@@ -55,7 +57,6 @@ class TankGameMenu:
 
     def setup_menu_buttons(self):
         """Создает стилизованные кнопки меню."""
-        # Названия кнопок точно как на фото
         buttons_data = [
             ("ИГРАТЬ", self.on_play),
             ("НАСТРОЙКИ", self.on_settings),
@@ -63,38 +64,113 @@ class TankGameMenu:
             ("ВЫХОД", self.root.quit),
         ]
 
-        # Настройка стиля (шрифт Impact отлично передает этот блочный "военный" стиль)
         button_style = {
             "font": ("Impact", 22),
-            "fg": "#1a1a1a",  # Темно-серый цвет текста
-            "bg": "#8c8d8a",  # Базовый цвет кнопки (имитация металла)
-            "activebackground": "#a6a7a4",  # Цвет при клике
+            "fg": "#1a1a1a",
+            "bg": "#8c8d8a",
+            "activebackground": "#a6a7a4",
             "activeforeground": "#000000",
-            "bd": 4,  # Толщина рамки
-            "relief": "ridge",  # Выпуклый "металлический" тип рамки
-            "width": 16,  # Ширина кнопки
-            "cursor": "hand2",  # Курсор при наведении
+            "bd": 4,
+            "relief": "ridge",
+            "width": 16,
+            "cursor": "hand2",
         }
 
-        # Начальная координата Y для первой кнопки (чуть смещено к центру)
         start_y = 140
-        distance_between = 75  # Расстояние между кнопками
+        distance_between = 75
 
         for i, (text, command) in enumerate(buttons_data):
             btn = tk.Button(self.root, text=text, command=command, **button_style)
-
-            # Размещаем по центру экрана (relx=0.5), рассчитывая высоту для каждой
             btn.place(relx=0.5, y=start_y + (i * distance_between), anchor="center")
+            # Сохраняем кнопку в список, чтобы иметь к ней доступ
+            self.menu_buttons.append(btn)
+
+    def setup_settings_panel(self):
+        """Создает скрытую панель настроек звука по центру экрана."""
+        # Сама тёмная металлическая панель (Фрейм)
+        self.settings_panel = tk.Frame(
+            self.root, bg="#2b2b2b", bd=6, relief="ridge", width=420, height=380
+        )
+        # Запрещаем фрейму сжиматься под размер ползунков
+        self.settings_panel.pack_propagate(False)
+
+        # Заголовок внутри настроек
+        title = tk.Label(
+            self.settings_panel,
+            text="НАСТРОЙКИ ЗВУКА",
+            font=("Impact", 24),
+            fg="#e6e6e6",
+            bg="#2b2b2b"
+        )
+        title.pack(pady=(20, 15))
+
+        # Общие стили для текстов и ползунков
+        label_style = {"font": ("Impact", 14), "fg": "#8c8d8a", "bg": "#2b2b2b"}
+        slider_style = {
+            "from_": 0, "to": 100,
+            "orient": "horizontal",
+            "length": 320,
+            "font": ("Arial", 10, "bold"),
+            "fg": "#e6e6e6", "bg": "#2b2b2b",
+            "activebackground": "#8c8d8a",
+            "troughcolor": "#1a1a1a",
+            "highlightthickness": 0
+        }
+
+        # --- 1. Ползунок: Общий звук ---
+        self.lbl_master = tk.Label(self.settings_panel, text="ОБЩИЙ ЗВУК", **label_style)
+        self.lbl_master.pack(pady=(10, 0))
+
+        self.slider_master = tk.Scale(self.settings_panel, **slider_style)
+        self.slider_master.set(80)  # Громкость по умолчанию
+        self.slider_master.pack(pady=(0, 10))
+
+        # --- 2. Ползунок: Звук музыки ---
+        self.lbl_music = tk.Label(self.settings_panel, text="ЗВУК МУЗЫКИ", **label_style)
+        self.lbl_music.pack(pady=(10, 0))
+
+        self.slider_music = tk.Scale(self.settings_panel, **slider_style)
+        self.slider_music.set(50)  # Громкость по умолчанию
+        self.slider_music.pack(pady=(0, 25))
+
+        # --- 3. Кнопка НАЗАД ---
+        back_btn_style = {
+            "font": ("Impact", 18),
+            "fg": "#1a1a1a", "bg": "#8c8d8a",
+            "activebackground": "#a6a7a4", "activeforeground": "#000000",
+            "bd": 4, "relief": "ridge", "width": 12, "cursor": "hand2"
+        }
+        self.btn_back = tk.Button(
+            self.settings_panel, text="НАЗАД", command=self.on_back_to_menu, **back_btn_style
+        )
+        self.btn_back.pack(pady=10)
 
     # --- Функции-обработчики нажатий ---
     def on_play(self):
         messagebox.showinfo("Меню", "Запуск боевого выезда... В бой!")
 
     def on_settings(self):
-        messagebox.showinfo("Настройки", "Открытие окна настроек графики и звука.")
+        """Переход в настройки: прячем меню, показываем панель."""
+        # Прячем все кнопки главного меню
+        for btn in self.menu_buttons:
+            btn.place_forget()
+
+        # Выводим панель настроек ровно по центру экрана поверх фона
+        self.settings_panel.place(relx=0.5, rely=0.5, anchor="center")
+
+    def on_back_to_menu(self):
+        """Возврат в меню: прячем панель, возвращаем кнопки."""
+        # Скрываем панель настроек
+        self.settings_panel.place_forget()
+
+        # Возвращаем кнопки главного меню на их исходные места
+        start_y = 140
+        distance_between = 75
+        for i, btn in enumerate(self.menu_buttons):
+            btn.place(relx=0.5, y=start_y + (i * distance_between), anchor="center")
 
     def on_collection(self):
-        messagebox.showinfo("Коллекция", "Просмотр вашей доступной техники.")
+        messagebox.showinfo("Collection", "Просмотр вашей доступной техники.")
 
 
 if __name__ == "__main__":
