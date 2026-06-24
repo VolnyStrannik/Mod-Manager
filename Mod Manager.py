@@ -352,17 +352,17 @@ class ModSelectorWindow(QMainWindow):
         )
         self.label_hub_status.setStyleSheet("color: #ffcc00; font-size: 14px; font-weight: bold; border: none;")
 
-        # Прячем всё лишнее от камо
+        # Скрывать всё лишнее от камо
         self.drop_zone.setVisible(False)
         self.manual_selection_widget.setVisible(False)
         self.btn_hub_process.setVisible(False)
         self.hub_progress_bar.setVisible(False)
 
-        # Подгружаем и отображаем скриншот стройки
+        # Подгрузка и отображения скриншота стройки
         img_path = "photo_2026-06-23_03-32-37.jpg"
         if os.path.exists(img_path):
             pixmap = QPixmap(img_path)
-            # Масштабируем картинку с сохранением пропорций
+            # Масштабирывания картинки под разришения 
             scaled_pixmap = pixmap.scaled(self.label_hangar_image.size(),
                                           Qt.AspectRatioMode.KeepAspectRatio,
                                           Qt.TransformationMode.SmoothTransformation)
@@ -630,7 +630,7 @@ class MainMenu(QMainWindow):
         input_layout.addWidget(self.btn_browse)
 
         self.checkbox_remember = QCheckBox("Запомнить путь к игре и не спрашивать при запуске")
-        self.checkbox_remember.setChecked(False)  # Теперь выключена по умолчанию!
+        self.checkbox_remember.setChecked(False)
 
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
@@ -676,7 +676,7 @@ class MainMenu(QMainWindow):
             self.path_input.setText(saved)
             self.show_path_selector()
             self.btn_next.setEnabled(True)
-            self.checkbox_remember.setChecked(True)  # Если путь уже сохранен, ставим галочку активной
+            self.checkbox_remember.setChecked(True)
 
             self.label_info.setText("Будет использован сохраненный путь. Автозапуск через 2 сек...")
 
@@ -685,7 +685,7 @@ class MainMenu(QMainWindow):
             self.auto_start_timer.timeout.connect(self.start_folder_verification)
             self.auto_start_timer.start(2000)
         else:
-            self.checkbox_remember.setChecked(False)  # При чистом старте галочка всегда выключена
+            self.checkbox_remember.setChecked(False)
             self.show_path_selector()
 
     def start_folder_verification(self):
@@ -704,11 +704,11 @@ class MainMenu(QMainWindow):
         if self.current_progress_value >= 100:
             self.progress_timer.stop()
 
-            # Жесткая проверка: сохраняем только если галочка была реально нажата вручную
+            # проверка сохранения кнопки запомнить 
             if self.checkbox_remember.isChecked():
                 save_path(self.path_input.text())
             else:
-                clear_saved_path()  # Принудительно чистим конфиг, если галочку сняли/не ставили
+                clear_saved_path()
 
             self.go_to_mod_selector()
 
